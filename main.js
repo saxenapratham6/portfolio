@@ -71,7 +71,7 @@
     { label: "Contact", hint: "06", run: go("contact") },
     { label: "Copy email address", hint: "action", run: () => copy("saxenapratham6@gmail.com") },
     { label: "Open GitHub", hint: "link", run: open("https://github.com/saxenapratham6") },
-    { label: "Open LinkedIn", hint: "link", run: open("https://www.linkedin.com/in/prathamsaxena") },
+    { label: "Open LinkedIn", hint: "link", run: open("https://www.linkedin.com/in/pratham-saxena-b32594208/") },
   ];
   let shown = items;
   let sel = 0;
