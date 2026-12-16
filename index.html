@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pratham Saxena · AI Engineer</title>
+<meta name="description" content="Pratham Saxena is a forward deployed AI engineer at Lyzr AI and a CS master's student at UIUC. He builds agent systems that turn messy business documents into answers people can check.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Pratham Saxena · AI Engineer">
+<meta property="og:description" content="I build AI that reads the fine print. Forward deployed AI engineer at Lyzr AI, CS master's at UIUC.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<div class="shell">
+
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="#top" aria-label="Pratham Saxena, back to top">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <h1 class="name" id="top">Pratham Saxena</h1>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">I build AI that reads <span class="hl">the fine print</span>: agent systems that turn messy business documents into answers people can check.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Sections">
+      <a href="#about"><span>01</span>About</a>
+      <a href="#work"><span>02</span>Work</a>
+      <a href="#research"><span>03</span>Research</a>
+      <a href="#projects"><span>04</span>Projects</a>
+      <a href="#toolkit"><span>05</span>Toolkit</a>
+      <a href="#contact"><span>06</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/prathamsaxena" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+
+  <figure class="blueprint">
+    <div class="bp-head"><span>fig. 1</span><span>How I build: deterministic rails, a thin layer of AI in the middle</span></div>
+    <svg viewBox="0 0 680 300" role="img" aria-labelledby="bp-t bp-d">
+      <title id="bp-t">A document pipeline drawn like a technical diagram</title>
+      <desc id="bp-d">A stack of PDF pages goes through OCR and a rule-based splitter, then one model step extracts fields, then a schema check. Confident answers leave with a quote and a page citation. Unsure ones go to a person.</desc>
+      <defs>
+        <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+      </defs>
+
+      <!-- dimension: deterministic -->
+      <g class="dim">
+        <path d="M126 46 V36 H352 V46" /><path d="M462 46 V36 H560 V46" />
+        <text x="239" y="28">deterministic, tested code</text>
+        <text x="511" y="28">deterministic</text>
+        <path d="M368 46 V36 H446 V46" class="dim-ai"/>
+        <text x="407" y="28" class="dim-ai-t">model</text>
+      </g>
+
+      <!-- input stack -->
+      <g class="doc">
+        <rect x="22" y="74" width="66" height="86" rx="6" class="paper back"/>
+        <rect x="16" y="80" width="66" height="86" rx="6" class="paper"/>
+        <line x1="26" y1="96" x2="66" y2="96"/><line x1="26" y1="106" x2="72" y2="106"/><line x1="26" y1="116" x2="60" y2="116"/><line x1="26" y1="132" x2="70" y2="132"/><line x1="26" y1="142" x2="56" y2="142"/>
+        <text x="49" y="186" class="lbl">PDF package</text>
+        <text x="49" y="200" class="sub">scans + amendments</text>
+      </g>
+
+      <!-- stages -->
+      <g class="stage"><rect x="126" y="92" width="96" height="56" rx="8"/><text x="174" y="117" class="lbl">OCR</text><text x="174" y="133" class="sub">word confidence</text></g>
+      <g class="stage"><rect x="256" y="92" width="96" height="56" rx="8"/><text x="304" y="117" class="lbl">Split</text><text x="304" y="133" class="sub">rules first</text></g>
+      <g class="stage ai"><rect x="368" y="86" width="78" height="68" rx="8" fill="url(#hatch)"/><rect x="368" y="86" width="78" height="68" rx="8" class="ai-edge"/><text x="407" y="115" class="lbl">Extract</text><text x="407" y="131" class="sub">structured out</text></g>
+      <g class="stage"><rect x="462" y="92" width="98" height="56" rx="8"/><text x="511" y="117" class="lbl">Check</text><text x="511" y="133" class="sub">schema + rules</text></g>
+
+      <!-- wires -->
+      <g class="wire">
+        <path d="M88 120 H124" marker-end="url(#ah)"/>
+        <path d="M222 120 H254" marker-end="url(#ah)"/>
+        <path d="M352 120 H366" marker-end="url(#ah)"/>
+        <path d="M446 120 H460" marker-end="url(#ah)"/>
+        <path d="M560 120 H600 V196 H560" marker-end="url(#ah)"/>
+      </g>
+      <path id="flow" d="M88 120 H560 H600 V196" class="flow-path"/>
+      <circle r="4.5" class="pulse"><animateMotion dur="5s" repeatCount="indefinite" rotate="0"><mpath href="#flow"/></animateMotion></circle>
+
+      <!-- outputs -->
+      <g class="out ok">
+        <rect x="402" y="176" width="156" height="44" rx="8"/>
+        <path d="M416 198 l6 6 l11 -13" class="tick"/>
+        <text x="444" y="195" class="lbl left">Cited answer</text>
+        <text x="444" y="209" class="sub left">quote · page · confidence</text>
+      </g>
+      <g class="out review">
+        <rect x="402" y="236" width="156" height="44" rx="8"/>
+        <circle cx="423" cy="258" r="7" class="who"/>
+        <text x="444" y="255" class="lbl left">Human review</text>
+        <text x="444" y="269" class="sub left">low confidence only</text>
+      </g>
+      <path d="M600 196 V258 H560" class="wire-l" marker-end="url(#ah)"/>
+      <text x="612" y="232" class="note">if unsure</text>
+
+      <!-- tick marks / scale -->
+      <g class="scale"><path d="M16 286 H380"/><path d="M16 282 V290 M106 284 V288 M196 284 V288 M286 284 V288 M376 282 V290"/><text x="16" y="276" class="tiny">0</text><text x="376" y="276" class="tiny">every answer traceable to a page</text></g>
+    </svg>
+  </figure>
+
+  <section id="about" class="sec">
+    <header class="sec-h"><span class="n">01</span><h2>About</h2></header>
+    <div class="prose">
+      <p>I'm a forward deployed engineer on the Applied AI team at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a>. I sit with enterprise teams, find the document-heavy work that eats their week, and own the system end to end: scoping, agent design, the pipeline around the model, and deployment into the client's own cloud.</p>
+      <p>The diagram above is how I think about it. Code handles everything that should be repeatable and testable. Models make the judgment calls, return structured output, and get checked against a schema. Every answer ships with the quote and the page it came from, and anything uncertain goes to a person instead of being guessed.</p>
+      <p>I'm also doing an M.S. in Computer Science at <a href="https://cs.illinois.edu" rel="noopener" target="_blank">UIUC</a>, where I research multilingual language models and interpretability.</p>
+    </div>
+  </section>
+
+  <section id="work" class="sec">
+    <header class="sec-h"><span class="n">02</span><h2>Work</h2></header>
+    <ol class="rows work">
+      <li>
+        <span class="when">Aug 2026 to now</span>
+        <div>
+          <p class="title">Full Stack AI Engineer, Applied AI <span class="org">Lyzr AI</span></p>
+          <p class="desc">Forward deployed. I design, build and deploy production agent systems for enterprise clients on Lyzr Studio, mostly lease and contract review with cited answers. I also built monitoring for the models on the platform and an on-device meeting assistant for macOS.</p>
+          <p class="stack">Lyzr Studio · AWS Lambda · Textract · React · Swift · Claude</p>
+        </div>
+      </li>
+      <li>
+        <span class="when">May 2025 to Aug 2026</span>
+        <div>
+          <p class="title">Agentic AI Research Engineer <span class="org">Hinduja Global Solutions</span></p>
+          <p class="desc">Built a six-stage multi-agent pipeline for accounts payable invoices across 40+ enterprise integrations, RAG with hallucination checks, LoRA fine-tuning that cut inference latency about 35%, and a real-time voice AI handling 1,000+ concurrent presales sessions.</p>
+          <p class="stack">LangGraph · MCP · RAG · LoRA · OWL 2 · SPARQL</p>
+        </div>
+      </li>
+      <li>
+        <span class="when">Jun to Aug 2023</span>
+        <div>
+          <p class="title">Generative AI Research Intern <span class="org">LiveAI Dream</span></p>
+          <p class="desc">Zero-label text classification with KeyClass and BERT on 50,000+ reviews. Tuning lifted accuracy 12% and F1 10%.</p>
+          <p class="stack">BERT · KeyClass · PyTorch</p>
+        </div>
+      </li>
+      <li>
+        <span class="when">May 2022 to Apr 2023</span>
+        <div>
+          <p class="title">ML and AI Intern <span class="org">Apex Audio</span></p>
+          <p class="desc">TinyML face identification on a Raspberry Pi and audio models tuned for edge devices: 20% better recognition, 25 to 30% lower latency.</p>
+          <p class="stack">TinyML · TensorFlow · Raspberry Pi</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="research" class="sec">
+    <header class="sec-h"><span class="n">03</span><h2>Research</h2></header>
+    <ol class="rows things">
+      <li>
+        <svg class="thumb" viewBox="0 0 56 56" aria-hidden="true">
+          <circle class="t-a" cx="12" cy="13" r="6"/><circle class="t-a" cx="28" cy="10" r="6"/><circle class="t-a" cx="44" cy="13" r="6"/>
+          <path class="t-line" d="M14 19 L26 39 M28 16 L28 37 M42 19 L30 39"/>
+          <circle class="t-main" cx="28" cy="44" r="8"/>
+        </svg>
+        <div>
+          <p class="title">Multilingual on-policy distillation <span class="meta">UIUC NLP · ongoing</span></p>
+          <p class="desc">Can several teachers, each strong in one language, make one small model better at all of them? Early experiments on Qwen2.5.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="thumb" viewBox="0 0 56 56" aria-hidden="true">
+          <rect class="t-line" x="6" y="6" width="44" height="44" rx="8"/>
+          <path class="t-road" d="M6 28 H50"/>
+          <path class="t-zebra" d="M24 22 V34 M28 22 V34 M32 22 V34"/>
+          <circle class="t-main" cx="28" cy="14" r="4.5"/>
+          <path class="t-probe" d="M40 44 L28 18"/>
+        </svg>
+        <div>
+          <p class="title">Do agents learn rules or shortcuts? <span class="meta">AI Interpretability @ Illinois · ongoing</span></p>
+          <p class="desc">A project I lead: train agents with reward in a traffic sandbox, then use probes and activation patching to see if they learned the actual rule.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="projects" class="sec">
+    <header class="sec-h"><span class="n">04</span><h2>Projects</h2></header>
+    <ol class="rows things">
+      <li>
+        <svg class="thumb" viewBox="0 0 56 56" aria-hidden="true">
+          <path class="t-line" d="M6 28 C 14 16, 34 16, 42 28 C 34 40, 14 40, 6 28 Z"/>
+          <circle class="t-main" cx="24" cy="28" r="6"/>
+          <path class="t-wave" d="M46 22 q4 6 0 12 M50 18 q6 10 0 20"/>
+        </svg>
+        <div>
+          <p class="title">VisionGuide <span class="meta">React Native · FastAPI · Gemini</span></p>
+          <p class="desc">A multimodal assistant for people who are blind or have low vision. Audio answers in under a second, 20+ concurrent sessions, tested on 50+ safety scenarios.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="thumb" viewBox="0 0 56 56" aria-hidden="true">
+          <path class="t-dash" d="M8 44 C 18 10, 36 8, 48 30"/>
+          <circle class="t-main" cx="48" cy="30" r="5"/>
+          <path class="t-line" d="M8 48 H50 M8 48 V36 M8 48 L2 54"/>
+        </svg>
+        <div>
+          <p class="title">Cricket ball tracking <span class="meta">Computer vision · 3D</span></p>
+          <p class="desc">Tracks the ball in match video and rebuilds its path in 3D, so a coach can see where a bowler is strong and where they slip.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="thumb" viewBox="0 0 56 56" aria-hidden="true">
+          <rect class="t-line" x="15" y="5" width="26" height="46" rx="5"/>
+          <path class="t-main" d="M28 17 l9 4 v7 c0 6 -4 10 -9 12 c-5 -2 -9 -6 -9 -12 v-7 z"/>
+          <path class="t-tick" d="M24 28 l3 3 l6 -7"/>
+        </svg>
+        <div>
+          <p class="title">Check on Me! <span class="meta">Flutter · Firebase</span></p>
+          <p class="desc">A mobile safety app with SMS two-factor sign-in. I compared Firebase Phone Auth and Plivo for the verification flow.</p>
+        </div>
+      </li>
+      <li>
+        <svg class="thumb" viewBox="0 0 56 56" aria-hidden="true">
+          <rect class="t-line" x="6" y="8" width="30" height="40" rx="3"/>
+          <path class="t-dash" d="M12 40 h8 M14 32 h10"/>
+          <circle class="t-main" cx="34" cy="26" r="10"/>
+          <path class="t-line" d="M41 33 L50 42"/>
+        </svg>
+        <div>
+          <p class="title">AI detective <span class="meta tag">in progress</span></p>
+          <p class="desc">Computer vision on scene photos, aimed at the likely point of entry and the small clues hiding in clutter.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="toolkit" class="sec">
+    <header class="sec-h"><span class="n">05</span><h2>Toolkit</h2></header>
+    <dl class="kit">
+      <div><dt>Agents</dt><dd>LangGraph, LangChain, CrewAI, MCP, tool calling, structured outputs, model routing</dd></div>
+      <div><dt>ML</dt><dd>PyTorch, Hugging Face, LoRA and QLoRA, distillation, GRPO, computer vision</dd></div>
+      <div><dt>Documents</dt><dd>AWS Textract, OCR pipelines, extraction with citations and confidence scores</dd></div>
+      <div><dt>Systems</dt><dd>Python, TypeScript, Swift, React, Next.js, FastAPI, AWS, Terraform, Docker</dd></div>
+    </dl>
+    <ul class="school">
+      <li><span class="title">University of Illinois Urbana-Champaign</span><span class="meta">M.S. Computer Science · expected 2028</span></li>
+      <li><span class="title">San José State University</span><span class="meta">B.S. Computer Engineering · 2026 · magna cum laude</span></li>
+    </ul>
+  </section>
+
+  <section id="contact" class="sec contact">
+    <header class="sec-h"><span class="n">06</span><h2>Contact</h2></header>
+    <p class="big">Working on a hard document problem, an agent system, or interpretability? I'd like to hear about it.</p>
+    <div class="cta">
+      <a class="btn primary" href="mailto:saxenapratham6@gmail.com">Email me</a>
+      <button class="btn copy" type="button" data-copy="saxenapratham6@gmail.com">Copy address</button>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. No framework, no tracking. Set in Instrument Serif, Geist and Geist Mono.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="main.js" defer></script>
+</body>
+</html>
