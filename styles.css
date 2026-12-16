@@ -55,10 +55,12 @@ kbd {
 .side { border-right: 1px solid var(--line); background: var(--panel); }
 .side-in {
   position: sticky; top: 0; height: 100vh; overflow-y: auto;
+  scrollbar-width: none;
   width: var(--side); margin-left: auto;
   padding: 40px var(--pad) 32px;
   display: flex; flex-direction: column;
 }
+.side-in::-webkit-scrollbar { display: none; }
 .content { padding: 40px var(--pad) 0; min-width: 0; width: 100%; max-width: calc(var(--wrap) - var(--side)); }
 
 /* side */
