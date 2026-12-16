@@ -79,8 +79,8 @@
         <path d="M126 46 V36 H352 V46" /><path d="M462 46 V36 H560 V46" />
         <text x="239" y="28">deterministic, tested code</text>
         <text x="511" y="28">deterministic</text>
-        <path d="M368 46 V36 H446 V46" class="dim-ai"/>
-        <text x="407" y="28" class="dim-ai-t">model</text>
+        <path d="M364 46 V36 H452 V46" class="dim-ai"/>
+        <text x="408" y="28" class="dim-ai-t">model</text>
       </g>
 
       <!-- input stack -->
@@ -88,22 +88,22 @@
         <rect x="22" y="74" width="66" height="86" rx="6" class="paper back"/>
         <rect x="16" y="80" width="66" height="86" rx="6" class="paper"/>
         <line x1="26" y1="96" x2="66" y2="96"/><line x1="26" y1="106" x2="72" y2="106"/><line x1="26" y1="116" x2="60" y2="116"/><line x1="26" y1="132" x2="70" y2="132"/><line x1="26" y1="142" x2="56" y2="142"/>
-        <text x="49" y="186" class="lbl">PDF package</text>
-        <text x="49" y="200" class="sub">scans + amendments</text>
+        <text x="16" y="186" class="lbl left">PDF package</text>
+        <text x="16" y="200" class="sub left">scans + amendments</text>
       </g>
 
       <!-- stages -->
       <g class="stage"><rect x="126" y="92" width="96" height="56" rx="8"/><text x="174" y="117" class="lbl">OCR</text><text x="174" y="133" class="sub">word confidence</text></g>
       <g class="stage"><rect x="256" y="92" width="96" height="56" rx="8"/><text x="304" y="117" class="lbl">Split</text><text x="304" y="133" class="sub">rules first</text></g>
-      <g class="stage ai"><rect x="368" y="86" width="78" height="68" rx="8" fill="url(#hatch)"/><rect x="368" y="86" width="78" height="68" rx="8" class="ai-edge"/><text x="407" y="115" class="lbl">Extract</text><text x="407" y="131" class="sub">structured out</text></g>
+      <g class="stage ai"><rect x="364" y="86" width="88" height="68" rx="8" fill="url(#hatch)"/><rect x="364" y="86" width="88" height="68" rx="8" class="ai-edge"/><text x="408" y="115" class="lbl">Extract</text><text x="408" y="131" class="sub">typed fields</text></g>
       <g class="stage"><rect x="462" y="92" width="98" height="56" rx="8"/><text x="511" y="117" class="lbl">Check</text><text x="511" y="133" class="sub">schema + rules</text></g>
 
       <!-- wires -->
       <g class="wire">
         <path d="M88 120 H124" marker-end="url(#ah)"/>
         <path d="M222 120 H254" marker-end="url(#ah)"/>
-        <path d="M352 120 H366" marker-end="url(#ah)"/>
-        <path d="M446 120 H460" marker-end="url(#ah)"/>
+        <path d="M352 120 H362" marker-end="url(#ah)"/>
+        <path d="M452 120 H460" marker-end="url(#ah)"/>
         <path d="M560 120 H600 V196 H560" marker-end="url(#ah)"/>
       </g>
       <path id="flow" d="M88 120 H560 H600 V196" class="flow-path"/>
@@ -114,7 +114,7 @@
         <rect x="402" y="176" width="156" height="44" rx="8"/>
         <path d="M416 198 l6 6 l11 -13" class="tick"/>
         <text x="444" y="195" class="lbl left">Cited answer</text>
-        <text x="444" y="209" class="sub left">quote · page · confidence</text>
+        <text x="444" y="209" class="sub left">quote + page cited</text>
       </g>
       <g class="out review">
         <rect x="402" y="236" width="156" height="44" rx="8"/>
@@ -126,7 +126,7 @@
       <text x="612" y="232" class="note">if unsure</text>
 
       <!-- tick marks / scale -->
-      <g class="scale"><path d="M16 286 H380"/><path d="M16 282 V290 M106 284 V288 M196 284 V288 M286 284 V288 M376 282 V290"/><text x="16" y="276" class="tiny">0</text><text x="376" y="276" class="tiny">every answer traceable to a page</text></g>
+      <g class="scale"><path d="M16 286 H380"/><path d="M16 282 V290 M106 284 V288 M196 284 V288 M286 284 V288 M376 282 V290"/><text x="16" y="276" class="tiny">every answer traceable to a page</text></g>
     </svg>
   </figure>
 
