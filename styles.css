@@ -371,6 +371,7 @@ kbd {
 .div-l { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 4; }
 .blueprint .field-k { font: 400 10px var(--mono); fill: var(--faint); text-anchor: start; }
 .blueprint .field-v { font: 500 10.5px var(--mono); fill: var(--ink); text-anchor: start; }
+.blueprint .lbl.soft { fill: var(--muted); }
 
 .post-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 56px; max-width: 1000px; }
 .post-nav a {

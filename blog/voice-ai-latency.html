@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice AI and the half-second problem · Pratham Saxena</title>
+<meta name="description" content="Google says Gemini 4 Live starts talking in 0.39 seconds. Why that number matters more than most benchmarks, and where the time actually goes.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Voice AI and the half-second problem · Pratham Saxena">
+<meta property="og:description" content="Google says Gemini 4 Live starts talking in 0.39 seconds. Why that number matters more than most benchmarks, and where the time actually goes.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/voice-ai-latency-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=9">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">05</span><span>Field notes</span><span>Dec 2026</span><span>2 min read</span></p>
+      <h1 class="post-title">Voice AI and the half-second problem</h1>
+      <p class="dek">Google says Gemini 4 Live starts talking in 0.39 seconds. Why that number matters more than most benchmarks, and where the time actually goes.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>In a voice conversation, a pause feels long very quickly, so speed is the feature. Most of the delay isn't the model thinking. It's the system waiting, and the fixes are mostly about doing things at the same time instead of one after another.</div>
+
+<p>On December 2, Google released <a href="https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/" rel="noopener" target="_blank">Gemini 4 Live</a>, its real-time voice model. The headline number: 0.39 seconds to the first audio, which Google says is more than three times faster than Gemini 3.8 Live.</p>
+
+<p>Next to benchmark scores, that can look like a small detail. For voice, it's the main thing.</p>
+
+<h2><span class="n">01</span>Why fractions of a second matter</h2>
+
+<p>People in conversation answer each other fast. A study of turn-taking across ten languages (Stivers and colleagues, 2009) found the typical gap between speakers is around 200 milliseconds. Much longer than that starts to feel like hesitation.</p>
+
+<p>So a voice agent that takes two seconds to answer doesn't feel slow the way a web page feels slow. It feels like nobody's listening. People start talking again, and now two voices are going at once.</p>
+
+<p>I've worked on this from two sides: a real-time voice AI for presales calls at HGS, and a voice assistant for people who are blind or have low vision, where the goal was spoken answers in under a second.</p>
+
+<h2><span class="n">02</span>Where the time goes</h2>
+
+<p>The classic voice setup is three models in a row: speech to text, a language model, then text to speech. Plus one step people forget: deciding the person has actually stopped talking.</p>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>Where the time goes after someone stops talking</span></div>
+  <svg viewBox="0 0 720 262" role="img" aria-labelledby="v1-t v1-d">
+    <title id="v1-t">A voice turn, one step after another vs. overlapped</title>
+    <desc id="v1-d">Two timelines starting when the person stops talking. In the first, the system waits to be sure they've finished, then transcribes, then the model writes the whole answer, then speech is made, so the first sound comes late. In the second, transcription runs while the person talks, the end of turn is detected quickly, the model's first sentence goes straight to speech, and the rest of the answer streams while it talks, so the first sound comes much sooner. Not to scale.</desc>
+
+    <line x1="150" y1="32" x2="150" y2="236" class="stem"/>
+    <text x="156" y="26" class="tiny">they stop talking</text>
+
+    <text x="16" y="58" class="tag-t">ONE AFTER</text>
+    <text x="16" y="72" class="tag-t">ANOTHER</text>
+    <rect x="150" y="46" width="124" height="30" rx="5" class="tokbox"/><text x="212" y="64" class="sub">wait for end of turn</text>
+    <rect x="276" y="46" width="78" height="30" rx="5" class="tokbox"/><text x="315" y="64" class="sub">transcribe</text>
+    <rect x="356" y="46" width="146" height="30" rx="5" class="tokbox"/><text x="429" y="64" class="sub">model writes answer</text>
+    <rect x="504" y="46" width="96" height="30" rx="5" class="bar"/><text x="552" y="64" class="sub">make speech</text>
+    <circle cx="606" cy="61" r="5" class="dot"/>
+    <text x="616" y="64" class="tiny">first sound</text>
+
+    <text x="16" y="132" class="tag-t">OVERLAPPED</text>
+    <text x="96" y="132" class="tiny">streaming</text>
+    <rect x="16" y="146" width="132" height="30" rx="5" class="tokbox"/><text x="82" y="164" class="sub">transcribe live</text>
+    <rect x="150" y="146" width="70" height="30" rx="5" class="tokbox"/><text x="185" y="164" class="sub">end of turn</text>
+    <rect x="222" y="146" width="96" height="30" rx="5" class="tokbox"/><text x="270" y="164" class="sub">first sentence</text>
+    <rect x="320" y="146" width="60" height="30" rx="5" class="bar"/><text x="350" y="164" class="sub">speak</text>
+    <circle cx="386" cy="161" r="5" class="dot ai"/>
+    <rect x="394" y="146" width="206" height="30" rx="5" class="tokbox bad"/><text x="497" y="164" class="sub">rest streams while it talks</text>
+
+    <g class="dim">
+      <path d="M606 67 V186"/>
+      <path d="M386 186 V194 H606 V186"/>
+      <text x="496" y="212">the gap you win back</text>
+    </g>
+
+    <path d="M150 236 H704" class="div-l"/>
+    <text x="156" y="252" class="tiny">time →</text>
+  </svg>
+  <figcaption>Not to scale. The model isn't faster in the second row. It starts sooner, and the steps overlap.</figcaption>
+</figure>
+
+<p>Done one after another, every step waits for the one before it. Most of the fixes are about overlap:</p>
+
+<ul>
+  <li><strong>Transcribe while they talk.</strong> With streaming speech recognition, the text is mostly ready by the time they stop.</li>
+  <li><strong>Start speaking at the first sentence.</strong> You don't need the whole answer to start saying the beginning of it.</li>
+  <li><strong>Get end of turn right.</strong> Too eager and you cut people off. Too cautious and every reply starts with dead air.</li>
+</ul>
+
+<p>Models that take audio in and give audio out skip some of these handoffs entirely, which is a big part of why this number keeps dropping.</p>
+
+<h2><span class="n">03</span>What I'd still check</h2>
+
+<ul>
+  <li><strong>First audio isn't the whole story.</strong> A fast first word followed by a pause mid-sentence still feels broken. Google's numbers for the new Live Translate show the tradeoff: it starts sooner, but the lag on each word got a little longer.</li>
+  <li><strong>Interruptions.</strong> Real people cut in. The agent has to stop talking and actually take in what was said.</li>
+  <li><strong>Load.</strong> One caller in a demo isn't a thousand at once. Latency under real traffic is a different number.</li>
+  <li><strong>The network.</strong> Gemini 4 Live runs in the cloud over a WebSocket connection, so the trip there and back is part of the budget too.</li>
+</ul>
+
+<blockquote>In voice, a right answer that arrives late feels like a wrong one.</blockquote>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/deterministic-rails"><small>Next</small><span>Deterministic rails, a thin layer of AI</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=9" defer></script>
+</body>
+</html>

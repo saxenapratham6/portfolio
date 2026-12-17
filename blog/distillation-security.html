@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why AI labs are guarding their models' homework · Pratham Saxena</title>
+<meta name="description" content="Distillation went from a research technique to a security problem. Here&#x27;s why, using the same student and teacher from my last post.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Why AI labs are guarding their models' homework · Pratham Saxena">
+<meta property="og:description" content="Distillation went from a research technique to a security problem. Here&#x27;s why, using the same student and teacher from my last post.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/distillation-security-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=9">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">04</span><span>Explainer</span><span>Dec 2026</span><span>2 min read</span></p>
+      <h1 class="post-title">Why AI labs are guarding their models&#x27; homework</h1>
+      <p class="dek">Distillation went from a research technique to a security problem. Here&#x27;s why, using the same student and teacher from my last post.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>Distillation is how a small model learns from a big one. With your own models, it's ordinary research. Done by sending huge numbers of questions to someone else's paid API, it's copying, and the big labs now treat it like a security problem.</div>
+
+<p>In my <a href="/blog/on-policy-distillation">last post</a> I explained distillation as a student model learning from a teacher model. In my research I own both models. That's the normal case.</p>
+
+<p>There's another version that's been in the news. Instead of owning the teacher, you rent it. You send a frontier model's API a huge number of questions, save everything it says, and train your own model on the transcripts.</p>
+
+<h2><span class="n">01</span>What happened</h2>
+
+<p>In early December, <a href="https://www.theinformation.com/articles/googles-gemini-becomes-hottest-distillation-target-china-rivals-crack" rel="noopener" target="_blank">The Information reported</a> that some Chinese AI developers had turned to distilling Google's Gemini 4, after Anthropic and OpenAI made their models harder to copy. Per the same report, the gains so far have been limited.</p>
+
+<p>The coverage also described how the labs are pushing back: banning large numbers of accounts that look like coordinated extraction, and changing what their APIs show. Google says it watches for distillation and blocks accounts that do it. A lot of this comes from unnamed sources or from the companies themselves, so I'd treat the details as reported, not confirmed.</p>
+
+<h2><span class="n">02</span>Why the reasoning is the prize</h2>
+
+<p>Newer models "think" before they answer. They write out steps, try things, and check themselves. That reasoning is the most valuable thing to copy. An answer tells the student what to say. The reasoning shows it how to get there.</p>
+
+<p>So the defenses go right at it. If an API shows a short summary of the reasoning instead of every step, a copier has a lot less to learn from.</p>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>Copying a model through its API, and where labs push back</span></div>
+  <svg viewBox="0 0 720 280" role="img" aria-labelledby="d1-t d1-d">
+    <title id="d1-t">Distillation through an API and the defenses against it</title>
+    <desc id="d1-d">A pipeline: many accounts ask a rented frontier model questions at scale, the reasoning and answers are saved as text, collected into a training set, and used to train a copycat student, which learns off-policy. Below, three defenses push back on the first three steps: banning accounts that look coordinated, detecting extraction patterns in the questions, and showing a summary of the reasoning instead of every step.</desc>
+    <defs>
+      <marker id="d1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="d1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <text x="16" y="40" class="tag-t">THE COPY PIPELINE</text>
+
+    <g class="stage"><rect x="16" y="66" width="112" height="50" rx="8"/><text x="72" y="88" class="lbl">Many accounts</text><text x="72" y="103" class="sub">ask at scale</text></g>
+    <g class="stage"><rect x="152" y="66" width="112" height="50" rx="8"/><text x="208" y="88" class="lbl">Frontier model</text><text x="208" y="103" class="sub">rented via API</text></g>
+    <g class="stage"><rect x="288" y="66" width="136" height="50" rx="8"/><text x="356" y="88" class="lbl">Reasoning + answer</text><text x="356" y="103" class="sub">saved as text</text></g>
+    <g class="stage"><rect x="448" y="66" width="120" height="50" rx="8"/><text x="508" y="88" class="lbl">Training set</text><text x="508" y="103" class="sub">copied transcripts</text></g>
+    <g class="stage ai"><rect x="588" y="66" width="124" height="50" rx="8" style="fill:url(#d1-hatch)"/><rect x="588" y="66" width="124" height="50" rx="8" class="ai-edge"/><text x="650" y="88" class="lbl">Copycat student</text><text x="650" y="103" class="sub">learns off-policy</text></g>
+
+    <g class="wire">
+      <path d="M128 91 H148" marker-end="url(#d1-ah)"/>
+      <path d="M264 91 H284" marker-end="url(#d1-ah)"/>
+      <path d="M424 91 H444" marker-end="url(#d1-ah)"/>
+      <path d="M568 91 H584" marker-end="url(#d1-ah)"/>
+    </g>
+
+    <rect x="16" y="196" width="112" height="50" rx="8" class="tokbox bad"/><text x="72" y="218" class="lbl">Ban accounts</text><text x="72" y="233" class="sub">coordinated use</text>
+    <rect x="152" y="196" width="112" height="50" rx="8" class="tokbox bad"/><text x="208" y="218" class="lbl">Spot patterns</text><text x="208" y="233" class="sub">in the questions</text>
+    <rect x="288" y="196" width="136" height="50" rx="8" class="tokbox bad"/><text x="356" y="218" class="lbl">Summarize reasoning</text><text x="356" y="233" class="sub">instead of every step</text>
+
+    <path d="M72 196 V122" class="wire-l" marker-end="url(#d1-ah)"/>
+    <path d="M208 196 V122" class="wire-l" marker-end="url(#d1-ah)"/>
+    <path d="M356 196 V122" class="wire-l" marker-end="url(#d1-ah)"/>
+    <text x="78" y="164" class="note">blocks</text>
+    <text x="214" y="164" class="note">flags</text>
+    <text x="362" y="164" class="note">thins out</text>
+
+    <text x="448" y="206" class="tag-t">WHERE LABS PUSH BACK</text>
+    <text x="448" y="224" class="tiny">less reasoning to copy, and the</text>
+    <text x="448" y="238" class="tiny">student never gets graded on</text>
+    <text x="448" y="252" class="tiny">its own answers</text>
+  </svg>
+  <figcaption>Each defense takes away something the copier needs: the accounts, the volume, or the detailed reasoning that makes the transcripts worth training on.</figcaption>
+</figure>
+
+<h2><span class="n">03</span>The part my research makes obvious</h2>
+
+<p>Here's the link to on-policy distillation. Copying from an API is the off-policy kind: the student learns from text it didn't write. That's the weaker version, for the reason I gave last time. The student never sees its own mistakes get corrected.</p>
+
+<p>The stronger version needs the teacher to grade the student's own answers, word by word. That takes the teacher's per-word scores, and closed APIs give out a few of those at most, often none. So someone copying through an API is mostly stuck with the weaker method, and now with less reasoning to copy too.</p>
+
+<h2><span class="n">04</span>Where I land</h2>
+
+<p>Distillation itself isn't the problem. It's one of the most useful ideas in the field, and it's how a lot of good small open models get made. The line is whose teacher it is, and whether you agreed to the terms for using it.</p>
+
+<p>For people building on these APIs, I'd expect to see less of the raw reasoning in responses over time. I wouldn't build anything that depends on reading it.</p>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/voice-ai-latency"><small>Next</small><span>Voice AI and the half-second problem</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=9" defer></script>
+</body>
+</html>
