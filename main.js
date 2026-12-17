@@ -60,7 +60,13 @@
   const list = $("#pal-list");
   if (!dlg || typeof dlg.showModal !== "function") return;
 
-  const go = (id) => () => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  const root = document.body.dataset.root ?? "";
+  const go = (id) => () => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    else location.href = (root || "./") + "#" + id;
+  };
+  const visit = (path) => () => { location.href = root + path; };
   const open = (url) => () => window.open(url, "_blank", "noopener");
   const items = [
     { label: "About", hint: "01", run: go("about") },
@@ -68,7 +74,11 @@
     { label: "Research", hint: "03", run: go("research") },
     { label: "Projects", hint: "04", run: go("projects") },
     { label: "Toolkit and education", hint: "05", run: go("toolkit") },
-    { label: "Contact", hint: "06", run: go("contact") },
+    { label: "Writing", hint: "06", run: go("writing") },
+    { label: "Contact", hint: "07", run: go("contact") },
+    { label: "All writing", hint: "blog", run: visit("blog") },
+    { label: "Read: Deterministic rails, a thin layer of AI", hint: "post", run: visit("blog/deterministic-rails") },
+    { label: "Read: On-policy distillation, explained", hint: "post", run: visit("blog/on-policy-distillation") },
     { label: "Copy email address", hint: "action", run: () => copy("saxenapratham6@gmail.com") },
     { label: "Open GitHub", hint: "link", run: open("https://github.com/saxenapratham6") },
     { label: "Open LinkedIn", hint: "link", run: open("https://www.linkedin.com/in/pratham-saxena-b32594208/") },

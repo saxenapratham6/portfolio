@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deterministic rails, a thin layer of AI · Pratham Saxena</title>
+<meta name="description" content="How I build document AI that people can actually check, and why most of the system isn&#x27;t the model.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Deterministic rails, a thin layer of AI · Pratham Saxena">
+<meta property="og:description" content="How I build document AI that people can actually check, and why most of the system isn&#x27;t the model.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/deterministic-rails-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=6">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">01</span><span>Building</span><span>Dec 2026</span><span>3 min read</span></p>
+      <h1 class="post-title">Deterministic rails, a thin layer of AI</h1>
+      <p class="dek">How I build document AI that people can actually check, and why most of the system isn&#x27;t the model.</p>
+      <p class="draft-note"><span class="tag meta">draft</span>Not on the live site yet.</p>
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>Most of a document AI system should be plain, tested code. The model gets one narrow job, and code checks its work before anyone sees an answer.</div>
+
+<p>Most of what I build turns stacks of business documents into answers someone is going to act on: leases, contracts, invoices. The demo is always the easy part. Paste a PDF into a chat model, ask a question, get a confident answer. The hard part is the hundredth document, the scanned one with an amendment at the back, and the person who has to sign off on what the system says.</p>
+
+<p>First at HGS on accounts payable invoices, and now at Lyzr on lease and contract review, I've ended up with the same shape every time. Code handles anything that should come out the same way twice. A model handles the judgment calls. Then code checks the model.</p>
+
+<h2><span class="n">01</span>If you can write the rule, write the rule</h2>
+
+<p>A lot of what looks like an AI problem is really a rules problem in disguise. Splitting a 200 page package into separate documents, turning "the first of March" into a date, matching an invoice line to a purchase order. These have right answers that you can write down and test.</p>
+
+<p>Rules are cheaper and faster than a model call, and when they fail, they fail loudly. A model that is wrong 2% of the time is wrong quietly, in a different place each run.</p>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>Rules where you can, a model where you must</span></div>
+  <svg viewBox="0 0 720 290" role="img" aria-labelledby="f1-t f1-d">
+    <title id="f1-t">A spectrum from rules to model calls</title>
+    <desc id="f1-d">Six document tasks placed on a line. Splitting a package, normalizing dates and matching invoices to purchase orders sit on the rules side. Pulling fields from tables sits near the middle. Reading a clause in context and working out what an amendment changes sit on the model side.</desc>
+    <defs>
+      <marker id="f1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="f1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <g class="dim">
+      <path d="M30 52 V42 H466 V52"/>
+      <text x="248" y="34">deterministic, tested code</text>
+      <path d="M476 52 V42 H690 V52" class="dim-ai"/>
+      <text x="583" y="34" class="dim-ai-t">model</text>
+    </g>
+
+    <rect x="30" y="140" width="436" height="16" rx="4" class="band"/>
+    <rect x="476" y="140" width="214" height="16" rx="4" style="fill:url(#f1-hatch)"/>
+    <rect x="476" y="140" width="214" height="16" rx="4" class="ai-edge"/>
+
+    <g>
+      <path d="M70 140 V112" class="stem"/><circle cx="70" cy="148" r="5" class="dot"/>
+      <text x="70" y="88" class="item">split the package</text><text x="70" y="103" class="sub">into documents</text>
+
+      <path d="M185 156 V186" class="stem"/><circle cx="185" cy="148" r="5" class="dot"/>
+      <text x="185" y="202" class="item">normalize dates</text><text x="185" y="217" class="sub">and currency</text>
+
+      <path d="M300 140 V112" class="stem"/><circle cx="300" cy="148" r="5" class="dot"/>
+      <text x="300" y="88" class="item">match an invoice</text><text x="300" y="103" class="sub">to its purchase order</text>
+
+      <path d="M420 156 V186" class="stem"/><circle cx="420" cy="148" r="5" class="dot"/>
+      <text x="420" y="202" class="item">pull fields</text><text x="420" y="217" class="sub">from tables</text>
+
+      <path d="M535 140 V112" class="stem"/><circle cx="535" cy="148" r="5" class="dot ai"/>
+      <text x="535" y="88" class="item">read a clause</text><text x="535" y="103" class="sub">in context</text>
+
+      <path d="M650 156 V186" class="stem"/><circle cx="650" cy="148" r="5" class="dot ai"/>
+      <text x="650" y="202" class="item">what does the</text><text x="650" y="217" class="sub">amendment change?</text>
+    </g>
+
+    <g class="scale"><path d="M30 262 H340" marker-end="url(#f1-ah)"/><text x="30" y="254" class="tiny">the line moves right as rules prove out</text></g>
+  </svg>
+  <figcaption>The model only gets the tasks at the right end, where the answer depends on reading and judgment.</figcaption>
+</figure>
+
+<p>At HGS the business rules lived in an ontology, written in OWL 2 with SHACL shapes. That meant a rule like "this vendor needs two approvals above a certain amount" was data that a validator could run, not a sentence buried in a prompt that the model might or might not follow.</p>
+
+<h2><span class="n">02</span>Every answer needs a receipt</h2>
+
+<p>When the model does get a job, it returns structured output, not prose. Each field comes with the exact quote it was based on and the page it came from. Then code checks three things before the answer goes anywhere.</p>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 2</span><span>Three checks before an answer ships</span></div>
+  <svg viewBox="0 0 720 300" role="img" aria-labelledby="f2-t f2-d">
+    <title id="f2-t">Checks between the model and the user</title>
+    <desc id="f2-d">An extracted field with a value, a quote and a page number goes through three checks: the schema, whether the quote is really on that page, and a confidence threshold. If all pass, the answer ships with its citation. If any fails, it goes to a review queue that opens the document at the cited page, and the fix becomes a test case.</desc>
+    <defs>
+      <marker id="f2-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+    </defs>
+
+    <g class="dim">
+      <path d="M214 52 V42 H566 V52"/>
+      <text x="390" y="34">checked by code, every time</text>
+    </g>
+
+    <g>
+      <rect x="16" y="66" width="170" height="112" rx="8" class="paper"/>
+      <text x="28" y="86" class="field-k">model output (example)</text>
+      <path d="M28 94 H174" class="div-l"/>
+      <text x="28" y="112" class="field-k">field</text><text x="62" y="112" class="field-v">notice_period</text>
+      <text x="28" y="130" class="field-k">value</text><text x="62" y="130" class="field-v">90 days</text>
+      <text x="28" y="148" class="field-k">quote</text><text x="62" y="148" class="field-v">"ninety (90) days"</text>
+      <text x="28" y="166" class="field-k">page</text><text x="62" y="166" class="field-v">14</text>
+    </g>
+
+    <g class="stage"><rect x="214" y="94" width="104" height="56" rx="8"/><text x="266" y="119" class="lbl">Schema</text><text x="266" y="135" class="sub">type + format</text></g>
+    <g class="stage"><rect x="338" y="94" width="104" height="56" rx="8"/><text x="390" y="119" class="lbl">Quote on page</text><text x="390" y="135" class="sub">matches OCR text</text></g>
+    <g class="stage"><rect x="462" y="94" width="104" height="56" rx="8"/><text x="514" y="119" class="lbl">Confidence</text><text x="514" y="135" class="sub">above threshold</text></g>
+
+    <g class="wire">
+      <path d="M186 122 H212" marker-end="url(#f2-ah)"/>
+      <path d="M318 122 H336" marker-end="url(#f2-ah)"/>
+      <path d="M442 122 H460" marker-end="url(#f2-ah)"/>
+      <path d="M566 122 H590" marker-end="url(#f2-ah)"/>
+    </g>
+    <path id="f2-flow" d="M186 122 H590" class="flow-path"/>
+    <circle r="4.5" class="pulse"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#f2-flow"/></animateMotion></circle>
+
+    <g class="out ok">
+      <rect x="592" y="96" width="114" height="52" rx="8"/>
+      <path d="M604 122 l6 6 l11 -13" class="tick"/>
+      <text x="630" y="119" class="lbl left">Ships</text>
+      <text x="630" y="133" class="sub left">with citation</text>
+    </g>
+
+    <path d="M266 150 V226" class="wire-l" marker-end="url(#f2-ah)"/>
+    <path d="M390 150 V226" class="wire-l" marker-end="url(#f2-ah)"/>
+    <path d="M514 150 V226" class="wire-l" marker-end="url(#f2-ah)"/>
+    <text x="272" y="194" class="note">fail</text>
+    <text x="396" y="194" class="note">fail</text>
+    <text x="520" y="194" class="note">fail</text>
+
+    <g class="out review">
+      <rect x="214" y="228" width="352" height="48" rx="8"/>
+      <circle cx="238" cy="252" r="7" class="who"/>
+      <text x="256" y="249" class="lbl left">Review queue</text>
+      <text x="256" y="264" class="sub left">a person sees the document, open at the cited page</text>
+    </g>
+    <path d="M566 252 H590" class="wire-l" marker-end="url(#f2-ah)"/>
+    <g class="out">
+      <rect x="592" y="228" width="114" height="48" rx="8"/>
+      <text x="606" y="249" class="lbl left">Test case</text>
+      <text x="606" y="264" class="sub left">becomes an eval</text>
+    </g>
+  </svg>
+  <figcaption>The quote check is the one I'd keep if I could only keep one. If the quote isn't really on that page, nothing ships.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Schema.</strong> Is the value the right type and format? A notice period should be a duration, not a paragraph.</li>
+  <li><strong>Quote on page.</strong> Does the quoted text actually appear on that page of the OCR output? This catches the most dangerous kind of mistake: a confident answer with nothing behind it.</li>
+  <li><strong>Confidence.</strong> Is the score above the bar we set for this field? Some fields can be a little fuzzy. Money and dates can't.</li>
+</ul>
+
+<h2><span class="n">03</span>Unsure goes to a person</h2>
+
+<p>Anything that fails a check goes to a review queue, with the document already open at the right page. The person reviewing doesn't redo the work from scratch. They confirm or fix one field.</p>
+
+<p>The goal is that each fix becomes a test case. Over time the eval set fills up with exactly the documents that went wrong, which is far more useful than a set of easy examples that always pass.</p>
+
+<blockquote>The question isn't "is the model right?" It's "when it's wrong, does anyone find out before it matters?"</blockquote>
+
+<h2><span class="n">04</span>What it costs</h2>
+
+<p>Honestly, this is slower to build than a clever prompt. You write a lot of boring code, and the model ends up as one box in a much bigger diagram. But the people using it can see why an answer is right, and when it's wrong, you can see where it went wrong.</p>
+
+<p>For anything with money or a signature attached, that trade is worth it every time.</p>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/on-policy-distillation"><small>Next</small><span>On-policy distillation, explained without the math</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=6" defer></script>
+</body>
+</html>

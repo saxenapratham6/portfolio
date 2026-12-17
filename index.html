@@ -15,9 +15,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=5">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
-<body>
+<body data-root="">
 <a class="skip" href="#content">Skip to content</a>
 
 <div class="shell">
@@ -48,7 +48,8 @@
       <a href="#research"><span>03</span>Research</a>
       <a href="#projects"><span>04</span>Projects</a>
       <a href="#toolkit"><span>05</span>Toolkit</a>
-      <a href="#contact"><span>06</span>Contact</a>
+      <a href="#writing"><span>06</span>Writing</a>
+      <a href="#contact"><span>07</span>Contact</a>
     </nav>
 
     <div class="side-foot">
@@ -95,7 +96,7 @@
       <!-- stages -->
       <g class="stage"><rect x="126" y="92" width="96" height="56" rx="8"/><text x="174" y="117" class="lbl">OCR</text><text x="174" y="133" class="sub">word confidence</text></g>
       <g class="stage"><rect x="256" y="92" width="96" height="56" rx="8"/><text x="304" y="117" class="lbl">Split</text><text x="304" y="133" class="sub">rules first</text></g>
-      <g class="stage ai"><rect x="364" y="86" width="88" height="68" rx="8" fill="url(#hatch)"/><rect x="364" y="86" width="88" height="68" rx="8" class="ai-edge"/><text x="408" y="115" class="lbl">Extract</text><text x="408" y="131" class="sub">typed fields</text></g>
+      <g class="stage ai"><rect x="364" y="86" width="88" height="68" rx="8" style="fill:url(#hatch)"/><rect x="364" y="86" width="88" height="68" rx="8" class="ai-edge"/><text x="408" y="115" class="lbl">Extract</text><text x="408" y="131" class="sub">typed fields</text></g>
       <g class="stage"><rect x="462" y="92" width="98" height="56" rx="8"/><text x="511" y="117" class="lbl">Check</text><text x="511" y="133" class="sub">schema + rules</text></g>
 
       <!-- wires -->
@@ -272,8 +273,29 @@
     </ul>
   </section>
 
+  <section id="writing" class="sec">
+    <header class="sec-h"><span class="n">06</span><h2>Writing</h2></header>
+    <ol class="rows posts">
+      <li>
+        <span class="when">Dec 2026 · Building</span>
+        <div>
+          <p class="title"><a href="blog/deterministic-rails">Deterministic rails, a thin layer of AI</a></p>
+          <p class="desc">How I build document AI that people can actually check, and why most of the system isn't the model.</p>
+        </div>
+      </li>
+      <li>
+        <span class="when">Dec 2026 · Explainer</span>
+        <div>
+          <p class="title"><a href="blog/on-policy-distillation">On-policy distillation, explained without the math</a></p>
+          <p class="desc">How a small model can learn from a big one by making its own mistakes, and why I'm trying it with a teacher per language.</p>
+        </div>
+      </li>
+    </ol>
+    <a class="more" href="blog">All writing</a>
+  </section>
+
   <section id="contact" class="sec contact">
-    <header class="sec-h"><span class="n">06</span><h2>Contact</h2></header>
+    <header class="sec-h"><span class="n">07</span><h2>Contact</h2></header>
     <p class="big">Working on a hard document problem, an agent system, or interpretability? I'd like to hear about it.</p>
     <div class="cta">
       <a class="btn primary" href="mailto:saxenapratham6@gmail.com">Email me</a>
@@ -299,6 +321,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="main.js?v=5" defer></script>
+<script src="main.js?v=6" defer></script>
 </body>
 </html>
