@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="/styles.css?v=8">
 </head>
 <body data-root="/">
 <a class="skip" href="#content">Skip to content</a>
@@ -160,6 +160,8 @@
       <text x="28" y="166" class="field-k">page</text><text x="62" y="166" class="field-v">14</text>
     </g>
 
+    <path id="f2-flow" d="M186 122 H590" class="flow-path"/>
+    <circle r="4.5" class="pulse"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#f2-flow"/></animateMotion></circle>
     <g class="stage"><rect x="214" y="94" width="104" height="56" rx="8"/><text x="266" y="119" class="lbl">Schema</text><text x="266" y="135" class="sub">type + format</text></g>
     <g class="stage"><rect x="338" y="94" width="104" height="56" rx="8"/><text x="390" y="119" class="lbl">Quote on page</text><text x="390" y="135" class="sub">matches OCR text</text></g>
     <g class="stage"><rect x="462" y="94" width="104" height="56" rx="8"/><text x="514" y="119" class="lbl">Confidence</text><text x="514" y="135" class="sub">above threshold</text></g>
@@ -170,14 +172,12 @@
       <path d="M442 122 H460" marker-end="url(#f2-ah)"/>
       <path d="M566 122 H590" marker-end="url(#f2-ah)"/>
     </g>
-    <path id="f2-flow" d="M186 122 H590" class="flow-path"/>
-    <circle r="4.5" class="pulse"><animateMotion dur="4s" repeatCount="indefinite"><mpath href="#f2-flow"/></animateMotion></circle>
 
     <g class="out ok">
       <rect x="592" y="96" width="114" height="52" rx="8"/>
-      <path d="M604 122 l6 6 l11 -13" class="tick"/>
-      <text x="630" y="119" class="lbl left">Ships</text>
-      <text x="630" y="133" class="sub left">with citation</text>
+      <path d="M601 122 l6 6 l11 -13" class="tick"/>
+      <text x="625" y="119" class="lbl left">Ships</text>
+      <text x="625" y="133" class="sub left">with citation</text>
     </g>
 
     <path d="M266 150 V226" class="wire-l" marker-end="url(#f2-ah)"/>
@@ -249,6 +249,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/main.js?v=7" defer></script>
+<script src="/main.js?v=8" defer></script>
 </body>
 </html>

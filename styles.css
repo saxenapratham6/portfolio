@@ -369,8 +369,8 @@ kbd {
 .stem { stroke: var(--line-2); stroke-width: 1.2; stroke-dasharray: 2 3; }
 .pill { fill: var(--card); stroke: var(--line-2); stroke-width: 1.2; }
 .div-l { stroke: var(--line-2); stroke-width: 1; stroke-dasharray: 3 4; }
-.field-k { font: 400 10px var(--mono); fill: var(--faint); text-anchor: start; }
-.field-v { font: 500 10.5px var(--mono); fill: var(--ink); text-anchor: start; }
+.blueprint .field-k { font: 400 10px var(--mono); fill: var(--faint); text-anchor: start; }
+.blueprint .field-v { font: 500 10.5px var(--mono); fill: var(--ink); text-anchor: start; }
 
 .post-nav { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 56px; max-width: 1000px; }
 .post-nav a {
