@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a forward deployed engineer actually does · Pratham Saxena</title>
+<meta name="description" content="People ask what my job title means. Here&#x27;s the honest version: the loop I run with clients, and why most of it isn&#x27;t the model.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="What a forward deployed engineer actually does · Pratham Saxena">
+<meta property="og:description" content="People ask what my job title means. Here&#x27;s the honest version: the loop I run with clients, and why most of it isn&#x27;t the model.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/what-an-fde-does-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=10">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">06</span><span>Field notes</span><span>Dec 2026</span><span>3 min read</span></p>
+      <h1 class="post-title">What a forward deployed engineer actually does</h1>
+      <p class="dek">People ask what my job title means. Here&#x27;s the honest version: the loop I run with clients, and why most of it isn&#x27;t the model.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>A forward deployed engineer builds inside one customer's real problem. I sit with a team, find the work that eats their week, build a small system that does it with checks, put it in their own cloud, and then watch where it breaks. What breaks goes back to the product.</div>
+
+<p>"Forward deployed engineer" is a title that makes people pause. My friends assume it's sales. Engineers assume it's support. It's neither, though it borrows a little from both.</p>
+
+<p>The title comes from Palantir, which sent engineers out to sit with customers instead of shipping software from far away. AI companies picked it up because the same problem came back: a model that looks great in a demo, then meets a real company's documents.</p>
+
+<h2><span class="n">01</span>The job in one sentence</h2>
+
+<p>I own a customer's problem from "this takes us forever" to "it runs in our cloud and people trust it." At Lyzr that's mostly lease and contract review right now: agents that read long documents and answer questions with a citation to the page the answer came from.</p>
+
+<h2><span class="n">02</span>The loop</h2>
+
+<p>Every engagement looks different on the surface. Underneath, it's the same loop.</p>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>The loop, and where it feeds back</span></div>
+  <svg viewBox="0 0 720 282" role="img" aria-labelledby="e1-t e1-d">
+    <title id="e1-t">The forward deployed loop</title>
+    <desc id="e1-d">Four steps on the client side, left to right: sit with the team and watch the real work, find what eats their week, build it thin with rules and a little AI, ship it in their cloud and watch it in use. An arrow runs from the last step back to the first, labeled: what breaks tells you what to build next. A second arrow drops from that loop to the product side: bugs, missing features and pieces worth reusing go back to the product.</desc>
+    <defs>
+      <marker id="e1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="e1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <text x="16" y="34" class="tag-t">CLIENT SIDE</text>
+    <text x="112" y="34" class="tiny">their documents, their systems, their cloud</text>
+
+    <path id="e1-flow" d="M633 146 V182 H87 V146" class="flow-path"/>
+    <circle r="4.5" class="pulse"><animateMotion dur="5s" repeatCount="indefinite"><mpath href="#e1-flow"/></animateMotion></circle>
+
+    <g class="stage"><rect x="16" y="90" width="142" height="56" rx="8"/><text x="87" y="115" class="lbl">Sit with the team</text><text x="87" y="131" class="sub">watch the real work</text></g>
+    <g class="stage"><rect x="198" y="90" width="142" height="56" rx="8"/><text x="269" y="115" class="lbl">Find the pain</text><text x="269" y="131" class="sub">what eats their week</text></g>
+    <g class="stage ai"><rect x="380" y="90" width="142" height="56" rx="8" style="fill:url(#e1-hatch)"/><rect x="380" y="90" width="142" height="56" rx="8" class="ai-edge"/><text x="451" y="115" class="lbl">Build it thin</text><text x="451" y="131" class="sub">rules + a little AI</text></g>
+    <g class="stage"><rect x="562" y="90" width="142" height="56" rx="8"/><text x="633" y="115" class="lbl">Ship in their cloud</text><text x="633" y="131" class="sub">then watch it in use</text></g>
+
+    <g class="wire">
+      <path d="M158 118 H194" marker-end="url(#e1-ah)"/>
+      <path d="M340 118 H376" marker-end="url(#e1-ah)"/>
+      <path d="M522 118 H558" marker-end="url(#e1-ah)"/>
+    </g>
+    <path d="M633 146 V182 H87 V150" class="wire-l" marker-end="url(#e1-ah)"/>
+    <text x="104" y="200" class="note">what breaks tells you what to build next</text>
+
+    <path d="M16 222 H704" class="div-l"/>
+    <text x="16" y="250" class="tag-t">PRODUCT SIDE</text>
+
+    <path d="M560 182 V228" class="wire-l" marker-end="url(#e1-ah)"/>
+    <g class="out">
+      <rect x="380" y="232" width="324" height="44" rx="8"/>
+      <text x="396" y="251" class="lbl left">Back to the product</text>
+      <text x="396" y="266" class="sub left">bugs, missing features, pieces worth reusing</text>
+    </g>
+  </svg>
+  <figcaption>Only one of the four boxes is about the model. The rest is people, plumbing and paying attention.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Sit with the team.</strong> The written request is a summary. Watching someone do the task shows the parts nobody thought to write down, like which file overrides which.</li>
+  <li><strong>Find the pain.</strong> Pick the one task where getting it right saves real time and a mistake is easy to catch. Not the flashiest one.</li>
+  <li><strong>Build it thin.</strong> Mostly plain code, a small AI step, and checks around it. I wrote about this pattern in <a href="/blog/deterministic-rails">Deterministic rails, a thin layer of AI</a>.</li>
+  <li><strong>Ship in their cloud.</strong> Enterprise documents usually can't leave the client's accounts. So deploying means their permissions, their network rules and their security review. It's a big part of the job, and it never shows up in a demo.</li>
+  <li><strong>Watch it in use.</strong> Real usage finds the cases your test set didn't. That's why I built model monitoring at Lyzr: you want to see drift before a user tells you about it.</li>
+</ul>
+
+<h2><span class="n">03</span>What it isn't</h2>
+
+<ul>
+  <li><strong>It isn't prompt writing.</strong> Prompts are one of the easier parts. Getting the right page into the model, and checking what comes out, is where the time goes.</li>
+  <li><strong>It isn't a one-off consulting gig.</strong> What I learn in the field goes back to the product team: a bug, a feature three clients keep asking for, a piece worth making reusable.</li>
+  <li><strong>It isn't only code.</strong> A lot of the job is translation. Telling a legal ops team what the system can and can't do, and telling the platform team what the field actually needs.</li>
+</ul>
+
+<h2><span class="n">04</span>What makes someone good at it</h2>
+
+<p>Before Lyzr I spent about a year and a half at HGS building a multi-agent pipeline for invoices that had to talk to a lot of other systems. That job taught me that the integrations are the product. The model was the easy part.</p>
+
+<p>So the traits I'd look for:</p>
+
+<ul>
+  <li><strong>Comfort in someone else's mess.</strong> Their systems, their naming, their old decisions. You work with it, not around it.</li>
+  <li><strong>Taste for what to leave out.</strong> The best version of a first deployment is usually smaller than anyone asked for.</li>
+  <li><strong>Saying "the model shouldn't do this part."</strong> Sometimes the right answer is a lookup table, and that's a win.</li>
+</ul>
+
+<blockquote>The demo shows what the model can do. The job is everything that has to be true for people to trust it on a normal Tuesday.</blockquote>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/ai-detective"><small>Next</small><span>Building an AI detective, starting with the photos</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=10" defer></script>
+</body>
+</html>

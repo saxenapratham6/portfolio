@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Do agents learn the rule, or a shortcut? · Pratham Saxena</title>
+<meta name="description" content="The research project I&#x27;m leading: reward an AI agent for crossing a road, then look inside to see what it actually learned.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Do agents learn the rule, or a shortcut? · Pratham Saxena">
+<meta property="og:description" content="The research project I&#x27;m leading: reward an AI agent for crossing a road, then look inside to see what it actually learned.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/rules-or-shortcuts-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=10">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">08</span><span>Research</span><span>Dec 2026</span><span>3 min read</span></p>
+      <h1 class="post-title">Do agents learn the rule, or a shortcut?</h1>
+      <p class="dek">The research project I&#x27;m leading: reward an AI agent for crossing a road, then look inside to see what it actually learned.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>If you reward an agent for crossing a road safely, it might learn "wait on red." Or it might learn "wait when cars are coming," which gets the same reward most of the time. From the outside you can't tell which. I'm leading a project at AI Interpretability @ Illinois that tests this in a traffic sandbox, then looks inside the model to check. It's early, so this post is the question and the plan.</div>
+
+<p>Reward tells a model what worked. It doesn't tell it why. That gap is where shortcuts live.</p>
+
+<h2><span class="n">01</span>The worry</h2>
+
+<p>The well-known example is an image classifier that told huskies from wolves mostly by looking for snow in the background. It scored well. It had learned the wrong thing.</p>
+
+<p>Agents trained with reward have the same risk, with higher stakes. An agent can rack up reward by following a pattern that lines up with the rule most of the time, then do something wrong the first time the pattern and the rule disagree.</p>
+
+<h2><span class="n">02</span>The sandbox</h2>
+
+<p>So I want a world simple enough that I know the real rule, where a shortcut is also on the table. Crossing a road works well. The rule is "wait on red." The shortcut is "wait when cars are coming." In a normal training world those two show up together, so both earn full reward.</p>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>Same reward in training, different behavior in the test</span></div>
+  <svg viewBox="0 0 720 324" role="img" aria-labelledby="r1-t r1-d">
+    <title id="r1-t">Telling a rule from a shortcut</title>
+    <desc id="r1-d">Left, in training: a red light comes with cars and the agent waits, a green light comes with no cars and the agent crosses. Middle: two things the agent could have learned, follow the rule and wait on red, or take a shortcut and wait when cars come, and both get full reward in training. Right, a test that splits them: a red light with an empty road. The rule-follower waits and the shortcut-taker crosses. Below, the plan to look inside: a probe checks whether red is readable in the model's activations, then patching swaps red for green inside the model, and the question is whether the agent then acts differently.</desc>
+    <defs>
+      <marker id="r1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="r1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <text x="16" y="34" class="tag-t">IN TRAINING</text>
+    <rect x="16" y="52" width="56" height="28" rx="5" class="tokbox bad"/><text x="44" y="70" class="sub">red</text>
+    <rect x="78" y="52" width="64" height="28" rx="5" class="tokbox"/><text x="110" y="70" class="sub">cars</text>
+    <text x="152" y="70" class="sub left">→ wait</text>
+    <rect x="16" y="92" width="56" height="28" rx="5" class="tokbox"/><text x="44" y="110" class="sub">green</text>
+    <rect x="78" y="92" width="64" height="28" rx="5" class="tokbox"/><text x="110" y="110" class="sub">no cars</text>
+    <text x="152" y="110" class="sub left">→ cross</text>
+    <text x="16" y="142" class="note">red and cars always come together</text>
+
+    <text x="250" y="34" class="tag-t">TWO THINGS IT COULD LEARN</text>
+    <g class="stage"><rect x="250" y="50" width="200" height="40" rx="8"/><text x="350" y="68" class="lbl">The rule</text><text x="350" y="82" class="sub">wait on red</text></g>
+    <g class="stage ai"><rect x="250" y="98" width="200" height="40" rx="8" style="fill:url(#r1-hatch)"/><rect x="250" y="98" width="200" height="40" rx="8" class="ai-edge"/><text x="350" y="116" class="lbl">A shortcut</text><text x="350" y="130" class="sub">wait when cars come</text></g>
+    <text x="262" y="158" class="note">both get full reward in training</text>
+
+    <text x="496" y="34" class="tag-t">A TEST THAT SPLITS THEM</text>
+    <rect x="496" y="52" width="56" height="28" rx="5" class="tokbox bad"/><text x="524" y="70" class="sub">red</text>
+    <rect x="558" y="52" width="64" height="28" rx="5" class="tokbox"/><text x="590" y="70" class="sub">no cars</text>
+    <text x="496" y="104" class="sub left">rule: waits</text>
+    <text x="496" y="120" class="sub left tok-bad">shortcut: crosses</text>
+
+    <g class="wire">
+      <path d="M200 86 H244" marker-end="url(#r1-ah)"/>
+      <path d="M450 86 H490" marker-end="url(#r1-ah)"/>
+    </g>
+
+    <path d="M16 186 H704" class="div-l"/>
+    <text x="16" y="214" class="tag-t">THEN LOOK INSIDE</text>
+
+    <g class="stage"><rect x="16" y="230" width="210" height="52" rx="8"/><text x="121" y="252" class="lbl">Probe</text><text x="121" y="268" class="sub">is "red" readable inside?</text></g>
+    <g class="stage"><rect x="262" y="230" width="210" height="52" rx="8"/><text x="367" y="252" class="lbl">Patch</text><text x="367" y="268" class="sub">swap red for green inside</text></g>
+    <g class="out ok">
+      <rect x="508" y="230" width="196" height="52" rx="8"/>
+      <text x="606" y="252" class="lbl">Does it act differently?</text>
+      <text x="606" y="268" class="sub">if yes, it uses the light</text>
+    </g>
+    <g class="wire">
+      <path d="M226 256 H258" marker-end="url(#r1-ah)"/>
+      <path d="M472 256 H504" marker-end="url(#r1-ah)"/>
+    </g>
+    <text x="16" y="306" class="tiny">a probe shows the information is there; patching shows the agent actually uses it</text>
+  </svg>
+  <figcaption>The test row is the whole point. Behavior only tells the two agents apart when the light and the cars disagree.</figcaption>
+</figure>
+
+<p>The test is a red light with an empty road. An agent that learned the rule waits. An agent that learned the shortcut walks.</p>
+
+<p>That handles behavior. But I also want to know what's happening inside, because a test world can't cover every case the real world will.</p>
+
+<h2><span class="n">03</span>Looking inside</h2>
+
+<p>The agents are language models trained with reward in this sandbox, so there are internal activations to look at. Two tools:</p>
+
+<ul>
+  <li><strong>Probes.</strong> Train a small classifier on the model's activations and see if it can read off the light's color. If it can't, the model can't be using it. If it can, that's necessary but not enough. The information being there doesn't mean the agent acts on it.</li>
+  <li><strong>Activation patching.</strong> Run the agent on a red light and on a green light, then copy part of the internal state from one run into the other. If swapping in "red" makes a crossing agent stop, that part of the model is doing the rule's work.</li>
+</ul>
+
+<h2><span class="n">04</span>Why I care about this</h2>
+
+<p>At work I build agents that have to follow rules from a contract or a policy. The same question shows up there in a messier form. Did it follow the rule, or something that happens to line up with the rule on the examples we tested?</p>
+
+<p>A clean sandbox is where I can actually answer that, and learn which tools work before trying them on something bigger.</p>
+
+<h2><span class="n">05</span>What I don't know yet</h2>
+
+<ul>
+  <li><strong>Whether the sandbox is too simple.</strong> A rule that's easy to find in a toy world might look very different in a messy one.</li>
+  <li><strong>What a rule looks like inside a model.</strong> It might be one clean direction you can point to, or spread out in a way probes struggle with.</li>
+  <li><strong>Whether training can push toward the rule.</strong> If agents do take the shortcut, the next question is what in the training setup would change that.</li>
+</ul>
+
+<p>I'll write a follow-up once there's something to show, including if the answer is boring.</p>
+
+<blockquote>Getting the reward isn't the same as getting the point.</blockquote>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/deterministic-rails"><small>Next</small><span>Deterministic rails, a thin layer of AI</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=10" defer></script>
+</body>
+</html>
