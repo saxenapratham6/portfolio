@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An agent harness you can read in one sitting · Pratham Saxena</title>
+<meta name="description" content="I turned an old chat app into relay: a small Claude agent that asks before it writes or runs anything, with a live console anyone in the room can watch.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="An agent harness you can read in one sitting · Pratham Saxena">
+<meta property="og:description" content="I turned an old chat app into relay: a small Claude agent that asks before it writes or runs anything, with a live console anyone in the room can watch.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/relay-agent-harness-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=12">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">09</span><span>Building</span><span>Dec 2026</span><span>3 min read</span></p>
+      <h1 class="post-title">An agent harness you can read in one sitting</h1>
+      <p class="dek">I turned an old chat app into relay: a small Claude agent that asks before it writes or runs anything, with a live console anyone in the room can watch.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>I turned an old Socket.IO chat app of mine into relay, a small agent harness for Claude. Give it a task and a folder and it plans, calls tools, asks before it writes a file or runs a command, and streams every step to a web console that several people can watch at once. It's small enough to read in one sitting, and that was the whole point.</div>
+
+<p>Most agent frameworks hide the loop. That's fine until something goes wrong and you want to know exactly what the model asked for, what actually ran and what came back. I wanted a harness where all of that is on the screen, and where the code behind it fits in your head.</p>
+
+<h2><span class="n">01</span>The loop</h2>
+
+<p>The core of <a href="https://github.com/saxenapratham6/nodeChatApp" rel="noopener" target="_blank">relay</a> is one loop. It sends the conversation and the tool definitions to Claude, runs the tools Claude asks for, feeds the results back, and repeats. It stops when Claude is done, when it refuses, when it runs out of tokens or when it hits the turn limit.</p>
+
+<p>Two rules keep it boring in a good way:</p>
+
+<ul>
+  <li><strong>History is append-only.</strong> Nothing gets rewritten behind the model's back, so the transcript is the real record of the run.</li>
+  <li><strong>Every tool call gets exactly one result.</strong> A call is never run twice by mistake, and never left hanging. A test checks this.</li>
+</ul>
+
+<p>There are six built-in tools: list, read, search, write, edit and run a command. All file paths are locked to the workspace folder you hand it.</p>
+
+<h2><span class="n">02</span>Asking before acting</h2>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>One tool call, from request to result</span></div>
+  <svg viewBox="0 0 720 272" role="img" aria-labelledby="r1-t r1-d">
+    <title id="r1-t">How relay handles one tool call</title>
+    <desc id="r1-d">A task goes to Claude, which asks for a tool. The tool input is checked against its schema, then against a permission level of allow, ask or deny. If the level is ask, an Approve or Deny card appears in the shared console. An approved tool runs inside the workspace, and its result goes back to Claude. A declined call goes back as an error result. Every event is written to a JSONL transcript.</desc>
+    <defs>
+      <marker id="r1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="r1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <g class="stage"><rect x="16" y="44" width="96" height="52" rx="8"/><text x="64" y="69" class="lbl">Task</text><text x="64" y="85" class="sub">+ a folder</text></g>
+    <g class="stage ai"><rect x="146" y="44" width="150" height="52" rx="8" style="fill:url(#r1-hatch)"/><rect x="146" y="44" width="150" height="52" rx="8" class="ai-edge"/><text x="221" y="69" class="lbl">Claude</text><text x="221" y="85" class="sub">plans, asks for tools</text></g>
+    <g class="stage"><rect x="330" y="44" width="146" height="52" rx="8"/><text x="403" y="69" class="lbl">Schema check</text><text x="403" y="85" class="sub">every tool input</text></g>
+    <g class="stage"><rect x="510" y="44" width="194" height="52" rx="8"/><text x="607" y="69" class="lbl">Permission</text><text x="607" y="85" class="sub">read · write · exec</text></g>
+
+    <g class="out review">
+      <rect x="510" y="150" width="194" height="60" rx="8"/>
+      <circle cx="532" cy="174" r="7" class="who"/>
+      <text x="548" y="178" class="lbl left">Approve or Deny</text>
+      <text x="526" y="198" class="sub left">in the shared console</text>
+    </g>
+    <g class="stage"><rect x="330" y="154" width="146" height="52" rx="8"/><text x="403" y="179" class="lbl">Run the tool</text><text x="403" y="195" class="sub">inside the workspace</text></g>
+
+    <g class="wire">
+      <path d="M112 70 H142" marker-end="url(#r1-ah)"/>
+      <path d="M296 70 H326" marker-end="url(#r1-ah)"/>
+      <path d="M476 70 H506" marker-end="url(#r1-ah)"/>
+      <path d="M607 96 V146" marker-end="url(#r1-ah)"/>
+      <path d="M510 180 H480" marker-end="url(#r1-ah)"/>
+      <path d="M330 180 H221 V100" marker-end="url(#r1-ah)"/>
+    </g>
+    <text x="615" y="126" class="tiny">if ask</text>
+    <text x="232" y="172" class="tiny">one tool_result</text>
+    <text x="330" y="234" class="note">if denied, Claude is told "The user declined this call."</text>
+    <path d="M16 250 H704" class="div-l"/>
+    <text x="16" y="266" class="tiny">every event is one JSON line in .relay/, so a run can be read back later</text>
+  </svg>
+  <figcaption>Reads run on their own. Writes and commands stop at the console until someone answers.</figcaption>
+</figure>
+
+<p>Each tool is tagged <code>read</code>, <code>write</code> or <code>exec</code>, and each of those is set to <code>allow</code>, <code>ask</code> or <code>deny</code>. By default reads run on their own, and writes and commands ask. You can loosen or tighten that per run, for example letting edits through while commands still ask.</p>
+
+<p>When a call is declined, it isn't silently dropped. It goes back to Claude as an error result that says the user declined the call, so it can try another approach or stop.</p>
+
+<p>Tool inputs also stream in as the model writes them, so every call is checked against its schema before it runs. A malformed call turns into an error the model can fix, not a half-written file.</p>
+
+<h2><span class="n">03</span>Old chat plumbing, new job</h2>
+
+<p>This repo started in 2023 as a Socket.IO chat room, and the old version still lives on a branch. When I came back to it, the chat plumbing turned out to be exactly what an agent console needs. Every run is now a room. Anyone in the room sees the thinking summary, the tool cards and the results live, and anyone in it can answer an approval.</p>
+
+<p>That last part cuts both ways. The console binds to localhost by default, because anyone who can reach it can approve a command.</p>
+
+<h2><span class="n">04</span>Try it without a key</h2>
+
+<p>There's an offline demo where a scripted model drives the real tools, approvals and test run, so you can click through a whole bug fix without an API key. The same script powers the 14 tests, which cover approvals and denials, schema errors, attempts to escape the workspace, refusals, the turn limit and a two-client run through the console. None of them need a network.</p>
+
+<blockquote>An agent you can't watch is an agent you shouldn't hand a write button.</blockquote>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/claim-check-rag"><small>Next</small><span>Checking every claim a RAG answer makes</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=12" defer></script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools that talk: building a voice agent's backend · Pratham Saxena</title>
+<meta name="description" content="Why my transit phone agent&#x27;s API returns every answer twice: once as data, and once as a sentence ready to be read out loud.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Tools that talk: building a voice agent's backend · Pratham Saxena">
+<meta property="og:description" content="Why my transit phone agent&#x27;s API returns every answer twice: once as data, and once as a sentence ready to be read out loud.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/voice-agent-tools-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=12">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">11</span><span>Building</span><span>Dec 2026</span><span>2 min read</span></p>
+      <h1 class="post-title">Tools that talk: building a voice agent&#x27;s backend</h1>
+      <p class="dek">Why my transit phone agent&#x27;s API returns every answer twice: once as data, and once as a sentence ready to be read out loud.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>When a voice agent reads "$450.75" as "four hundred fifty point seven five", it's tempting to blame the model. Usually the tools are the problem. I rebuilt my Boston transit phone agent backend so every response comes pre-spoken: the raw value, plus a sentence that's ready to be read out loud.</div>
+
+<p>In my <a href="/blog/voice-ai-latency">half-second post</a> I wrote about where the time goes in a voice turn. This is the other half of the problem: what the agent says once it has the data.</p>
+
+<h2><span class="n">01</span>Voice agents fail in boring ways</h2>
+
+<p>The failures that annoy callers are rarely dramatic. The agent reads a balance like a math problem. It spells out an internal stop ID. It asks for an account number the system already had from the caller ID.</p>
+
+<p>You can try to fix all of that in the prompt, and the model will mostly listen. "Mostly" is the issue when it's someone's money on the line.</p>
+
+<h2><span class="n">02</span>Answers that come pre-spoken</h2>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>The server owns the facts and the phrasing</span></div>
+  <svg viewBox="0 0 720 300" role="img" aria-labelledby="v1-t v1-d">
+    <title id="v1-t">A voice agent calling the transit API</title>
+    <desc id="v1-d">A caller talks to a voice AI platform that handles speech and the model. The platform calls this API over HTTP. The API reads a mock accounts store and the MBTA V3 API for predictions, schedules and alerts. Each response carries the raw value next to a spoken version, for example a balance of 450.75 next to "450 dollars and 75 cents", and a message ready to read out.</desc>
+    <defs>
+      <marker id="v1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="v1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <circle cx="36" cy="100" r="12" class="who"/>
+    <text x="36" y="132" class="tiny" style="text-anchor:middle">caller</text>
+    <g class="stage ai"><rect x="84" y="72" width="164" height="56" rx="8" style="fill:url(#v1-hatch)"/><rect x="84" y="72" width="164" height="56" rx="8" class="ai-edge"/><text x="166" y="97" class="lbl">Voice platform</text><text x="166" y="113" class="sub">speech + the model</text></g>
+    <g class="stage"><rect x="320" y="72" width="140" height="56" rx="8"/><text x="390" y="97" class="lbl">This API</text><text x="390" y="113" class="sub">facts + phrasing</text></g>
+    <g class="stage"><rect x="510" y="24" width="194" height="44" rx="8"/><text x="607" y="45" class="lbl">Accounts</text><text x="607" y="59" class="sub">behind account + PIN</text></g>
+    <g class="stage"><rect x="510" y="132" width="194" height="44" rx="8"/><text x="607" y="153" class="lbl">MBTA V3 API</text><text x="607" y="167" class="sub">arrivals, schedules, alerts</text></g>
+
+    <g class="wire">
+      <path d="M50 100 H80" marker-end="url(#v1-ah)"/>
+      <path d="M248 92 H316" marker-end="url(#v1-ah)"/>
+      <path d="M320 112 H252" marker-end="url(#v1-ah)"/>
+      <path d="M460 92 H484 V46 H506" marker-end="url(#v1-ah)"/>
+      <path d="M460 108 H484 V154 H506" marker-end="url(#v1-ah)"/>
+    </g>
+    <text x="260" y="84" class="tiny">tool call</text>
+    <text x="260" y="128" class="tiny">reply</text>
+    <path d="M390 128 V188" class="wire-l"/>
+
+    <rect x="120" y="192" width="380" height="92" rx="6" class="paper"/>
+    <text x="136" y="214" class="field-k">balance</text><text x="282" y="214" class="field-v">450.75</text>
+    <rect x="276" y="226" width="174" height="18" rx="3" class="bar"/>
+    <text x="136" y="239" class="field-k">balance_spoken</text><text x="282" y="239" class="field-v">"450 dollars and 75 cents"</text>
+    <text x="136" y="264" class="field-k">message_for_ivr</text><text x="282" y="264" class="field-v">a sentence ready to read</text>
+    <text x="520" y="240" class="note">the agent reads,</text>
+    <text x="520" y="254" class="note">it doesn't improvise</text>
+  </svg>
+  <figcaption>Raw values for logic, spoken values for the caller, side by side in every response.</figcaption>
+</figure>
+
+<p>Every response from the <a href="https://github.com/saxenapratham6/MBTA-Boston-IVR-FastAPI" rel="noopener" target="_blank">API</a> carries a <code>message_for_ivr</code> sentence, and fields like <code>balance_spoken</code> and <code>phone_spoken</code> next to the raw values. A phone number comes back as "617, 555, 0142", grouped the way a person would say it. Stop and route names like "Park Street" and "Red Line" are mapped to MBTA IDs on the way in, and live arrivals come back out as sentences.</p>
+
+<p>The split of jobs is deliberate. The voice platform owns speech and the model. The server owns the facts and how they're phrased. Any platform that supports HTTP tools can sit in front of it.</p>
+
+<h2><span class="n">03</span>Know the caller before they speak</h2>
+
+<p>The first call on every connection is a lookup by caller ID. It returns the account, its state and something worth saying, like "I see you bought a card two weeks ago but haven't used it yet." The agent opens with what the caller probably called about instead of a menu.</p>
+
+<h2><span class="n">04</span>Changing things, carefully</h2>
+
+<p>It doesn't just read. A caller can activate a card, add funds from a saved payment method or link a new phone number, and every one of those sits behind an account number and PIN check. Payments use stored payment-method references, never card numbers.</p>
+
+<p>It's a demo backend, and the README says so: accounts live in memory, and the HTTP layer has no auth of its own, so it belongs behind the voice platform's signed requests or a gateway. There's a script that plays a whole call against the real app with no phone and no model, and the tests fake the MBTA API so they run offline.</p>
+
+<blockquote>If a person would have to rephrase it before saying it out loud, the tool should have done that already.</blockquote>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/tutor-that-wont-code"><small>Next</small><span>An AI tutor that won&#x27;t write your code</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=12" defer></script>
+</body>
+</html>

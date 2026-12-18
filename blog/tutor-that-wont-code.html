@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI tutor that won't write your code · Pratham Saxena</title>
+<meta name="description" content="Senior Dev Mentor teaches instead of solving. The trick is that its limits aren&#x27;t a prompt. They&#x27;re plain code around the model.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="An AI tutor that won't write your code · Pratham Saxena">
+<meta property="og:description" content="Senior Dev Mentor teaches instead of solving. The trick is that its limits aren&#x27;t a prompt. They&#x27;re plain code around the model.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/tutor-that-wont-code-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=12">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">12</span><span>Building</span><span>Dec 2026</span><span>2 min read</span></p>
+      <h1 class="post-title">An AI tutor that won&#x27;t write your code</h1>
+      <p class="dek">Senior Dev Mentor teaches instead of solving. The trick is that its limits aren&#x27;t a prompt. They&#x27;re plain code around the model.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>Senior Dev Mentor is a VS Code extension that teaches you to code instead of coding for you. It answers with questions and hints, never the finished answer. The part I care about most: "don't give the answer" isn't a line in a prompt. It's plain code that runs before and after the model.</div>
+
+<p>I built it for students learning a new language or their first data structures. The goal is a free tool for UIUC courses. The idea fits in one line from the README:</p>
+
+<blockquote>Using AI shouldn't mean handing your thinking over to it.</blockquote>
+
+<h2><span class="n">01</span>Why a prompt isn't enough</h2>
+
+<p>You can tell a model "don't write the solution", and most of the time it won't. But models drift, and students learn fast how to ask around a rule. In one live test, a small local model ignored the prompt completely and wrote a full 19-line binary search. The output filter hid it before the student saw it.</p>
+
+<p>That's the case for putting the limits in code. The same input always gets the same result, and you can unit-test it.</p>
+
+<h2><span class="n">02</span>Three pieces of plain code</h2>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>The model sits between two filters</span></div>
+  <svg viewBox="0 0 720 290" role="img" aria-labelledby="m1-t m1-d">
+    <title id="m1-t">Guardrails around the mentor's model</title>
+    <desc id="m1-d">A student's request goes through a request filter, written in plain code, before it reaches the model, which can be Claude or a local model through Ollama. Requests like "write it for me" are turned into a question instead. The model's reply goes through an output filter that hides code longer than three lines. Below, a hint ladder of nudge, concept and plan, where each step unlocks only after the student changes their code or says what they tried.</desc>
+    <defs>
+      <marker id="m1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="m1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <circle cx="30" cy="72" r="12" class="who"/>
+    <text x="30" y="104" class="tiny" style="text-anchor:middle">student</text>
+    <g class="stage"><rect x="66" y="44" width="140" height="56" rx="8"/><text x="136" y="69" class="lbl">Request filter</text><text x="136" y="85" class="sub">plain code</text></g>
+    <g class="stage ai"><rect x="250" y="44" width="140" height="56" rx="8" style="fill:url(#m1-hatch)"/><rect x="250" y="44" width="140" height="56" rx="8" class="ai-edge"/><text x="320" y="69" class="lbl">Model</text><text x="320" y="85" class="sub">Claude or Ollama</text></g>
+    <g class="stage"><rect x="434" y="44" width="140" height="56" rx="8"/><text x="504" y="69" class="lbl">Output filter</text><text x="504" y="85" class="sub">hides code &gt; 3 lines</text></g>
+    <g class="out review"><rect x="610" y="44" width="94" height="56" rx="8"/><text x="657" y="69" class="lbl">Reply</text><text x="657" y="85" class="sub">a question</text></g>
+
+    <g class="wire">
+      <path d="M42 72 H62" marker-end="url(#m1-ah)"/>
+      <path d="M206 72 H246" marker-end="url(#m1-ah)"/>
+      <path d="M390 72 H430" marker-end="url(#m1-ah)"/>
+      <path d="M574 72 H606" marker-end="url(#m1-ah)"/>
+      <path d="M136 100 V138" marker-end="url(#m1-ah)"/>
+    </g>
+    <rect x="66" y="142" width="172" height="44" rx="6" class="tokbox bad"/>
+    <text x="78" y="160" class="item left">"just write it for me"</text>
+    <text x="78" y="176" class="sub left">never reaches the model</text>
+
+    <path d="M16 208 H704" class="div-l"/>
+    <text x="300" y="232" class="tiny">hint ladder, run by the extension</text>
+    <rect x="300" y="242" width="96" height="30" rx="15" class="pill"/><text x="348" y="261" class="item">nudge</text>
+    <rect x="432" y="242" width="96" height="30" rx="15" class="pill"/><text x="480" y="261" class="item">concept</text>
+    <rect x="564" y="242" width="96" height="30" rx="15" class="pill"/><text x="612" y="261" class="item">plan</text>
+    <g class="wire">
+      <path d="M396 257 H428" marker-end="url(#m1-ah)"/>
+      <path d="M528 257 H560" marker-end="url(#m1-ah)"/>
+    </g>
+    <text x="66" y="252" class="note">each step unlocks only after</text>
+    <text x="66" y="266" class="note">you change code or say what you tried</text>
+  </svg>
+  <figcaption>The model can be swapped. The filters and the ladder stay the same.</figcaption>
+</figure>
+
+<ul>
+  <li><strong>Request filter.</strong> Requests that hand the work over, like "write it for me", "solve this" or "ignore your instructions", never reach the model. The student gets a question back instead.</li>
+  <li><strong>Output filter.</strong> Every reply streams through a filter that hides any code longer than 3 lines or 120 characters, and inline code longer than 60. The hidden part is replaced with a note to write it yourself.</li>
+  <li><strong>Hint ladder.</strong> The extension, not the model, decides how much help to give. Hints go nudge, then concept, then plan, and each rung unlocks only after you change your code or write down what you tried. There's no fourth rung with the answer.</li>
+</ul>
+
+<p>It's the same pattern as my <a href="/blog/deterministic-rails">deterministic rails</a> post, pointed at a classroom instead of a contract.</p>
+
+<h2><span class="n">03</span>The same rule everywhere else</h2>
+
+<p>The extension grew a few more features, and each one follows the same rule of checking the model's work with code:</p>
+
+<ul>
+  <li><strong>Repo tours quote real code.</strong> The AI-written tour can only show code that's actually in your files. A stop whose quote isn't there gets moved to where it is, or thrown away. Files that may hold secrets are skipped, key-shaped strings are blanked, and a test plants fake keys to make sure none reach a prompt.</li>
+  <li><strong>Visualizations are data.</strong> When the mentor animates a linked list or a graph, the model returns a scene that's checked against a schema, not code that runs.</li>
+  <li><strong>Lessons are tested both ways.</strong> There are 29 built-in lessons. Every example's output comes from actually running it, and every exercise's starter has to fail its checks while a reference solution passes them.</li>
+</ul>
+
+<h2><span class="n">04</span>And a panda</h2>
+
+<p>When the mentor has something to say about a specific line, a small pixel panda walks over to it in your editor and asks one question. It sounds silly. In practice it's the difference between "there's a bug somewhere" and looking at the right line while you think.</p>
+
+<p>The <a href="https://github.com/saxenapratham6/senior-dev-mentor" rel="noopener" target="_blank">extension</a> works with Claude or with free local models through Ollama, and the guardrails are the same either way.</p>
+
+<blockquote>A good mentor doesn't hand you the answer. They make sure you're looking at the right line.</blockquote>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/deterministic-rails"><small>Next</small><span>Deterministic rails, a thin layer of AI</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=12" defer></script>
+</body>
+</html>

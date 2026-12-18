@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking every claim a RAG answer makes · Pratham Saxena</title>
+<meta name="description" content="A citation tells you where to look, not that the sentence is in there. So I split answers into claims and checked each one against its source.">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#f6f5f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111110" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Checking every claim a RAG answer makes · Pratham Saxena">
+<meta property="og:description" content="A citation tells you where to look, not that the sentence is in there. So I split answers into claims and checked each one against its source.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://portfolio-omega-lime-27.vercel.app/blog/img/claim-check-rag-fig1.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css?v=12">
+</head>
+<body data-root="/">
+<a class="skip" href="#content">Skip to content</a>
+<div class="shell">
+<aside class="side">
+  <div class="side-in">
+    <a class="mark" href="/" aria-label="Pratham Saxena, home">
+      <svg viewBox="0 0 40 40" aria-hidden="true">
+        <rect x="1" y="1" width="38" height="38" rx="10" class="mark-bg"/>
+        <path d="M14 29V11h7.2a5.3 5.3 0 0 1 0 10.6H14" class="mark-p"/>
+        <rect x="19" y="26" width="10" height="3.6" rx="1.4" class="mark-hl"/>
+      </svg>
+    </a>
+
+    <p class="name">Pratham Saxena</p>
+    <p class="role">Forward deployed AI engineer</p>
+    <p class="pitch">Notes on building AI people can check, and plain-language explainers on <span class="hl">what I'm researching</span>.</p>
+
+    <dl class="facts">
+      <div><dt>Now</dt><dd>FDE at <a href="https://www.lyzr.ai" rel="noopener" target="_blank">Lyzr AI</a></dd></div>
+      <div><dt>Study</dt><dd>M.S. CS at UIUC</dd></div>
+      <div><dt>Based</dt><dd>San Diego, CA <span class="clock" id="clock" aria-label="Local time"></span></dd></div>
+    </dl>
+
+    <nav class="toc" aria-label="Site">
+      <a href="/#about"><span>01</span>About</a>
+      <a href="/#work"><span>02</span>Work</a>
+      <a href="/#research"><span>03</span>Research</a>
+      <a href="/#projects"><span>04</span>Projects</a>
+      <a href="/#toolkit"><span>05</span>Toolkit</a>
+      <a href="/blog" class="on" aria-current="false"><span>06</span>Writing</a>
+      <a href="/#contact"><span>07</span>Contact</a>
+    </nav>
+
+    <div class="side-foot">
+      <ul class="links">
+        <li><a href="https://github.com/saxenapratham6" rel="noopener" target="_blank">GitHub</a></li>
+        <li><a href="https://www.linkedin.com/in/pratham-saxena-b32594208/" rel="noopener" target="_blank">LinkedIn</a></li>
+        <li><button class="copy" type="button" data-copy="saxenapratham6@gmail.com">Copy email</button></li>
+      </ul>
+      <button class="kbd-hint" type="button" data-open-palette><kbd class="mod">Ctrl</kbd><kbd>K</kbd> to jump anywhere</button>
+    </div>
+  </div>
+</aside>
+
+<main id="content" class="content">
+  <a class="crumb" href="/blog">← All writing</a>
+  <article>
+    <header class="post-h">
+      <p class="post-meta"><span class="n">10</span><span>Building</span><span>Dec 2026</span><span>2 min read</span></p>
+      <h1 class="post-title">Checking every claim a RAG answer makes</h1>
+      <p class="dek">A citation tells you where to look, not that the sentence is in there. So I split answers into claims and checked each one against its source.</p>
+      
+    </header>
+    <div class="article">
+<div class="tldr"><b>TL;DR</b>RAG answers sound just as sure of themselves when the documents don't back them up. Claim-check RAG adds one step after the answer: split it into claims, check each claim only against the passages it cites, and rewrite the answer keeping what holds up. I built it as an example in my fork of NVIDIA's GenerativeAIExamples, on models from the NVIDIA API catalog.</div>
+
+<p>A citation tells you where to look. It doesn't tell you the sentence is actually in there. Most RAG demos stop at the citation, and that's the part I trust least.</p>
+
+<h2><span class="n">01</span>The idea</h2>
+
+<p>Treat the answer as a list of small claims, and check each one the way a careful reader would: open the source it points to and see if it says that. If it does, keep it. If it only half does, say so. If it doesn't, drop it.</p>
+
+<p>It's the same habit as my <a href="/blog/deterministic-rails">deterministic rails</a> post. The model writes, but something else checks before anyone relies on it.</p>
+
+<h2><span class="n">02</span>The pipeline</h2>
+
+<figure class="blueprint">
+  <div class="bp-head"><span>fig. 1</span><span>Answer first, then check every claim</span></div>
+  <svg viewBox="0 0 720 280" role="img" aria-labelledby="c1-t c1-d">
+    <title id="c1-t">Claim-check RAG pipeline</title>
+    <desc id="c1-d">A question goes to retrieval, then to a model that answers with a citation after every sentence. The answer is split into claims. Each claim is checked only against the passages it cites, and gets a verdict: supported, partial or unsupported. A repair step keeps only what holds up. Below, the faithfulness score is supported plus half of partial, over the number of claims.</desc>
+    <defs>
+      <marker id="c1-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="ah"/></marker>
+      <pattern id="c1-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" class="hatch-l"/></pattern>
+    </defs>
+
+    <g class="stage"><rect x="16" y="110" width="92" height="52" rx="8"/><text x="62" y="135" class="lbl">Question</text><text x="62" y="151" class="sub">or an answer</text></g>
+    <g class="stage"><rect x="134" y="110" width="110" height="52" rx="8"/><text x="189" y="135" class="lbl">Retrieve</text><text x="189" y="151" class="sub">embed + cosine</text></g>
+    <g class="stage ai"><rect x="270" y="110" width="124" height="52" rx="8" style="fill:url(#c1-hatch)"/><rect x="270" y="110" width="124" height="52" rx="8" class="ai-edge"/><text x="332" y="135" class="lbl">Answer</text><text x="332" y="151" class="sub">cite every sentence</text></g>
+
+    <text x="424" y="34" class="note">judge, temp 0: only the cited passages</text>
+    <rect x="424" y="46" width="160" height="40" rx="6" class="tokbox"/>
+    <text x="436" y="63" class="item left">claim 1 · [2]</text><text x="436" y="78" class="sub left">supported + quote</text>
+    <rect x="424" y="116" width="160" height="40" rx="6" class="tokbox"/>
+    <text x="436" y="133" class="item left">claim 2 · [1]</text><text x="436" y="148" class="sub left">partial</text>
+    <rect x="424" y="186" width="160" height="40" rx="6" class="tokbox bad"/>
+    <text x="436" y="203" class="item left">claim 3 · [3]</text><text x="436" y="218" class="sub left">unsupported</text>
+
+    <g class="out"><rect x="612" y="110" width="92" height="52" rx="8"/><text x="658" y="135" class="lbl">Repair</text><text x="658" y="151" class="sub">keep what holds</text></g>
+
+    <g class="wire">
+      <path d="M108 136 H130" marker-end="url(#c1-ah)"/>
+      <path d="M244 136 H266" marker-end="url(#c1-ah)"/>
+      <path d="M394 136 H406 V66 H420" marker-end="url(#c1-ah)"/>
+      <path d="M406 136 H420" marker-end="url(#c1-ah)"/>
+      <path d="M406 136 V206 H420" marker-end="url(#c1-ah)"/>
+      <path d="M584 66 H596 V128 H608"/>
+      <path d="M584 136 H608" marker-end="url(#c1-ah)"/>
+      <path d="M584 206 H596 V144 H608"/>
+    </g>
+    <path d="M16 248 H704" class="div-l"/>
+    <text x="16" y="266" class="tiny">faithfulness = (supported + half of partial) / claims</text>
+  </svg>
+  <figcaption>Each claim is checked against its own citation, not the whole pile of retrieved text.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Retrieve.</strong> Markdown is chunked by heading and embedded with NVIDIA's nv-embedqa model, then searched with plain cosine similarity over a NumPy matrix.</li>
+  <li><strong>Answer.</strong> The chat model has to cite a source number after every sentence.</li>
+  <li><strong>Verify.</strong> Each claim is checked only against the passages it cites. A claim with no citation gets checked against all of them, but the best it can score is "partial". The judge runs at temperature 0 and returns JSON: the verdict plus the exact quote it relied on.</li>
+  <li><strong>Score and repair.</strong> If anything failed, the model rewrites the answer from the supported and partial claims only, and says what the documents don't cover.</li>
+</ol>
+
+<p>The quote matters as much as the verdict. It means a person can check the checker in a few seconds instead of rereading the source.</p>
+
+<h2><span class="n">03</span>Two ways to use it</h2>
+
+<ul>
+  <li><strong>Ask the documents.</strong> The full loop above: retrieve, answer, check, repair.</li>
+  <li><strong>Check an answer.</strong> Paste an answer from anywhere, like another chatbot, a support macro or a draft email. Each sentence gets its own retrieval and a verdict. This is the mode I'd reach for to audit a bot that's already running.</li>
+</ul>
+
+<p>The judge can also be a different model from the writer. It's a cheap way to catch a model agreeing with itself.</p>
+
+<h2><span class="n">04</span>What it doesn't solve</h2>
+
+<ul>
+  <li><strong>Sentences aren't facts.</strong> One sentence can hold two facts and pass on the strength of one. Asking the judge to mark anything unstated as "partial" helps, and the quote lets you see what it leaned on.</li>
+  <li><strong>The judge is a model too.</strong> For higher stakes, a second judge or a dedicated fact-checking rail is the obvious next step.</li>
+  <li><strong>It's built for small document sets.</strong> The index lives in memory. Swapping in a real vector database is a small change.</li>
+</ul>
+
+<p>No framework sits in between, so the whole <a href="https://github.com/saxenapratham6/GenerativeAIExamples/tree/main/community/claim-check-rag" rel="noopener" target="_blank">pipeline</a> is a few small files. There's also an offline mode with no API key, which is how the tests run.</p>
+
+<blockquote>A citation is a promise. This just checks that the answer kept it.</blockquote>
+
+    </div>
+  </article>
+
+  <nav class="post-nav" aria-label="More writing">
+    <a href="/blog"><small>Back</small><span>All writing</span></a>
+    <a href="/blog/voice-agent-tools"><small>Next</small><span>Tools that talk: building a voice agent&#x27;s backend</span></a>
+  </nav>
+
+  <footer class="foot">
+    <p>© <span id="yr">2026</span> Pratham Saxena</p>
+    <p class="colophon">Hand-built with HTML, CSS and a little JavaScript. Diagrams are hand-drawn SVG.</p>
+  </footer>
+
+</main>
+</div>
+
+<dialog class="palette" id="palette" aria-label="Jump to">
+  <form method="dialog" class="pal-in">
+    <input id="pal-q" type="text" placeholder="Jump to a section or action" autocomplete="off" aria-controls="pal-list">
+    <ul id="pal-list" role="listbox"></ul>
+    <p class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/main.js?v=12" defer></script>
+</body>
+</html>
